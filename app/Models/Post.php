@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
-#[Fillable(['user_id', 'caption', 'location'])]
+#[Fillable(['user_id', 'type', 'caption', 'location', 'allow_comments', 'share_as_story', 'scheduled_at'])]
 class Post extends Model implements HasMedia
 {
     use HasFactory, InteractsWithMedia;
@@ -18,5 +18,15 @@ class Post extends Model implements HasMedia
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function likes()
+    {
+        return $this->hasMany(Like::class);
+    }
+
+    public function comments()
+    {
+        return $this->hasMany(Comment::class);
     }
 }
