@@ -26,7 +26,10 @@ class PostController extends Controller
         if ($request->input('type') === 'reel') {
             $request->validate(['media' => 'required|mimes:mp4,mov,avi,wmv,mkv|max:51200']); // 50MB for video
         } else {
-            $request->validate(['media' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:20480']); // 20MB for image
+            $request->validate([
+                'media' => 'required|array',
+                'media.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:20480' // 20MB per image
+            ]);
         }
 
         $post = new Post();
@@ -41,7 +44,14 @@ class PostController extends Controller
 
         if ($request->hasFile('media')) {
             $collection = $validated['type'] === 'reel' ? 'reels' : 'posts';
-            $post->addMediaFromRequest('media')->toMediaCollection($collection);
+            
+            if (is_array($request->file('media'))) {
+                foreach ($request->file('media') as $file) {
+                    $post->addMedia($file)->toMediaCollection($collection);
+                }
+            } else {
+                $post->addMediaFromRequest('media')->toMediaCollection($collection);
+            }
         }
 
         return redirect()->route('photographer.dashboard')->with('status', ucfirst($validated['type']) . ' created successfully!');

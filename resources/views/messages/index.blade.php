@@ -2,13 +2,51 @@
     <div class="w-full max-w-6xl mx-auto h-[calc(100vh-4rem)] flex overflow-hidden bg-white rounded-3xl shadow-2xl border border-gray-100 my-4">
         
         <!-- Sidebar: Conversations List -->
-        <div class="w-full md:w-80 lg:w-96 flex flex-col border-r border-gray-100 bg-gray-50/50">
+        <div class="w-full md:w-80 lg:w-96 {{ isset($activeConversation) ? 'hidden md:flex' : 'flex' }} flex-col border-r border-gray-100 bg-gray-50/50" x-data="searchModal()">
             <div class="p-6 border-b border-gray-100 bg-white">
-                <h2 class="text-2xl font-extrabold text-gray-900 tracking-tight">Messages</h2>
+                <div class="flex items-center justify-between">
+                    <h2 class="text-2xl font-extrabold text-gray-900 tracking-tight">Messages</h2>
+                    <button @click="openSearch = true" class="p-2 bg-indigo-50 text-indigo-600 rounded-xl hover:bg-indigo-100 transition shadow-sm">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    </button>
+                </div>
                 <div class="mt-4 relative">
                     <input type="text" placeholder="Search conversations..." 
                            class="w-full pl-10 pr-4 py-2 bg-gray-100 border-0 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 transition">
                     <svg class="absolute left-3 top-2.5 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+            </div>
+
+            <!-- New Message Modal -->
+            <div x-show="openSearch" x-cloak class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+                <div @click.away="openSearch = false" class="bg-white rounded-[2rem] w-full max-w-md shadow-2xl p-8 overflow-hidden relative">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-xl font-extrabold text-gray-900">New Message</h3>
+                        <button @click="openSearch = false" class="text-gray-400 hover:text-gray-900 transition">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        </button>
+                    </div>
+                    
+                    <div class="relative mb-6">
+                        <input type="text" x-model="query" @input.debounce.300ms="search" placeholder="Search by name or username..." 
+                               class="w-full pl-12 pr-4 py-3.5 bg-gray-50 border-0 rounded-2xl text-sm font-medium focus:ring-2 focus:ring-indigo-500 shadow-inner">
+                        <svg class="absolute left-4 top-4 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </div>
+
+                    <div class="max-h-60 overflow-y-auto space-y-2 custom-scrollbar">
+                        <template x-for="user in results" :key="user.id">
+                            <a :href="'/messages/' + user.id" class="flex items-center p-3 hover:bg-gray-50 rounded-2xl transition group">
+                                <img :src="user.avatar" class="w-10 h-10 rounded-xl object-cover shadow-sm group-hover:scale-105 transition">
+                                <div class="ml-3">
+                                    <p class="text-sm font-bold text-gray-900" x-text="user.name"></p>
+                                    <p class="text-xs text-gray-500" x-text="'@' + user.username"></p>
+                                </div>
+                            </a>
+                        </template>
+                        <div x-show="results.length === 0 && query.length > 2" class="text-center py-4 text-sm text-gray-400">
+                            No users found with that name.
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -59,11 +97,15 @@
         </div>
 
         <!-- Main Chat Area -->
-        <div class="flex-1 flex flex-col bg-white overflow-hidden relative">
+        <div class="{{ isset($activeConversation) ? 'flex' : 'hidden md:flex' }} flex-1 flex flex-col bg-white overflow-hidden relative">
             @if(isset($activeConversation))
                 <!-- Chat Header -->
-                <div class="p-6 border-b border-gray-100 flex items-center justify-between shadow-sm z-10">
+                <div class="p-4 md:p-6 border-b border-gray-100 flex items-center justify-between shadow-sm z-10">
                     <div class="flex items-center">
+                        <!-- Back Button (Mobile Only) -->
+                        <a href="{{ route('messages.index') }}" class="md:hidden mr-4 p-2 text-gray-400 hover:text-gray-900 transition">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                        </a>
                         <div class="w-12 h-12 rounded-xl bg-indigo-50 overflow-hidden">
                             @if($activeConversation->hasMedia('avatar'))
                                 <img src="{{ $activeConversation->getFirstMediaUrl('avatar') }}" class="w-full h-full object-cover">
@@ -153,6 +195,25 @@
         const feed = document.getElementById('messageFeed');
         if (feed) {
             feed.scrollTop = feed.scrollHeight;
+        }
+
+        function searchModal() {
+            return {
+                openSearch: false,
+                query: '',
+                results: [],
+                search() {
+                    if (this.query.length < 3) {
+                        this.results = [];
+                        return;
+                    }
+                    fetch(`/messages/search?q=${this.query}`)
+                        .then(res => res.json())
+                        .then(data => {
+                            this.results = data;
+                        });
+                }
+            }
         }
     </script>
 </x-social-layout>

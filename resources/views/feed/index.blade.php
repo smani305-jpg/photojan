@@ -1,5 +1,27 @@
 <x-social-layout>
     <div class="max-w-lg w-full mt-4 bg-transparent mx-auto lg:max-w-xl">
+        <!-- Stories Bar -->
+        @if(isset($stories) && $stories->isNotEmpty())
+            <div class="mb-8 flex space-x-4 overflow-x-auto pb-4 hide-scrollbar">
+                @foreach($stories as $story)
+                    <div class="flex-shrink-0 flex flex-col items-center space-y-1 group cursor-pointer">
+                        <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-yellow-400 via-red-500 to-purple-600 p-[2px]">
+                            <div class="w-full h-full bg-white rounded-full p-[2px]">
+                                @if($story->user->hasMedia('avatar'))
+                                    <img src="{{ $story->user->getFirstMediaUrl('avatar') }}" class="w-full h-full rounded-full object-cover border-2 border-white">
+                                @else
+                                    <div class="w-full h-full rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold text-xs uppercase">
+                                        {{ substr($story->user->name, 0, 1) }}
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-medium text-gray-600 truncate w-16 text-center">{{ explode(' ', $story->user->name)[0] }}</span>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+
         <!-- Feed Posts Header -->
         <div class="mb-8 pt-4">
             <h2 class="text-2xl font-extrabold text-gray-900 tracking-tight">Your Timeline</h2>
@@ -22,7 +44,11 @@
                         "https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?q=80&w=1080&auto=format&fit=crop"
                     ];
                     $fallbackImage = $weddingImages[$post->id % count($weddingImages)];
-                    $imageUrl = $post->getFirstMediaUrl('posts') ?: $fallbackImage;
+                    
+                    $mediaItems = $post->getMedia('posts');
+                    $images = $mediaItems->isNotEmpty() 
+                        ? $mediaItems->map(fn($m) => $m->getUrl())->toArray() 
+                        : collect($weddingImages)->shuffle()->take(rand(3, 5))->toArray();
                 @endphp
                 
                 <article x-data="{ 
@@ -30,6 +56,27 @@
                             likesCount: {{ $post->likes_count }},
                             showCommentInput: false,
                             showModal: false,
+                            activeIndex: 0,
+                            imagesCount: {{ count($images) }},
+                            scrollTo(index) {
+                                if (index < 0 || index >= this.imagesCount) return;
+                                this.activeIndex = index;
+                                const sliders = [this.$refs.slider, this.$refs.modalSlider];
+                                sliders.forEach(container => {
+                                    if (container) {
+                                        container.scrollTo({
+                                            left: container.offsetWidth * index,
+                                            behavior: 'smooth'
+                                        });
+                                    }
+                                });
+                            },
+                            updateActiveIndex() {
+                                const container = this.showModal ? this.$refs.modalSlider : this.$refs.slider;
+                                if (container) {
+                                    this.activeIndex = Math.round(container.scrollLeft / container.offsetWidth);
+                                }
+                            },
                             toggleLike() {
                                 fetch('{{ route('post.like', $post->id) }}', {
                                     method: 'POST',
@@ -64,9 +111,53 @@
                         </button>
                     </div>
 
-                    <!-- Post Media -->
+                    <!-- Post Media Slider -->
                     <div class="w-full aspect-square bg-gray-100 relative group overflow-hidden">
-                        <img src="{{ $imageUrl }}" loading="lazy" class="w-full h-full object-cover">
+                        <!-- Navigation Arrows -->
+                        <template x-if="imagesCount > 1">
+                            <div class="absolute inset-0 flex items-center justify-between p-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <button x-show="activeIndex > 0" @click="scrollTo(activeIndex - 1)" class="bg-white/70 hover:bg-white text-gray-900 rounded-full p-1.5 shadow-md transition transform active:scale-95">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+                                </button>
+                                <div x-show="activeIndex === 0"></div>
+                                <button x-show="activeIndex < imagesCount - 1" @click="scrollTo(activeIndex + 1)" class="bg-white/70 hover:bg-white text-gray-900 rounded-full p-1.5 shadow-md transition transform active:scale-95">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+                                </button>
+                            </div>
+                        </template>
+
+                        <!-- Images Area -->
+                        <div 
+                            x-ref="slider"
+                            @scroll.debounce.50ms="updateActiveIndex()"
+                            class="flex h-full w-full overflow-x-auto snap-x snap-mandatory hide-scrollbar">
+                            @foreach($images as $image)
+                                <div class="flex-shrink-0 w-full h-full snap-center">
+                                    <img src="{{ $image }}" loading="lazy" class="w-full h-full object-cover">
+                                </div>
+                            @endforeach
+                        </div>
+
+                        <!-- Dots Indicator -->
+                        <template x-if="imagesCount > 1">
+                            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex space-x-1.5 z-10">
+                                @foreach($images as $index => $image)
+                                    <div 
+                                        :class="activeIndex === {{ $index }} ? 'bg-indigo-600 scale-125' : 'bg-white/60'"
+                                        class="w-1.5 h-1.5 rounded-full transition-all duration-300"></div>
+                                @endforeach
+                            </div>
+                        </template>
+
+                        <!-- Carousel Indicator Icon (Instagram style) -->
+                        <template x-if="imagesCount > 1">
+                            <div class="absolute top-3 right-3 z-10 bg-black/20 backdrop-blur-sm p-1.5 rounded-md text-white">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14z"></path>
+                                    <path d="M18 3v14H4V3h14m2-2H2v18h18V1z" opacity="0.3"></path>
+                                </svg>
+                            </div>
+                        </template>
                     </div>
 
                     <!-- Post Actions -->
@@ -78,6 +169,7 @@
                                     <svg x-cloak x-show="liked" class="w-6 h-6 text-red-500" fill="currentColor" stroke="none" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd" /></svg>
                                 </button>
                                 <button @click="showModal = true; document.body.style.overflow = 'hidden';" class="hover:text-gray-500 transition transform active:scale-90"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg></button>
+                                <a href="{{ route('messages.show', $post->user->id) }}" class="hover:text-gray-500 transition transform active:scale-90"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg></a>
                             </div>
                         </div>
 
@@ -124,9 +216,43 @@
                         
                         <!-- Modal Content Box -->
                         <div class="relative bg-white lg:rounded-md overflow-hidden flex flex-col md:flex-row w-full max-w-5xl h-[600px] max-h-[90vh] shadow-2xl z-10" @click.stop>
-                            <!-- Left: Image Area (Black bg) -->
-                            <div class="w-full md:w-[55%] bg-black flex items-center justify-center border-r border-gray-200 shrink-0">
-                                <img src="{{ $imageUrl }}" class="max-w-full max-h-full object-contain">
+                            <!-- Left: Image Slider Area (Black bg) -->
+                            <div class="w-full md:w-[55%] bg-black flex items-center justify-center border-r border-gray-200 shrink-0 relative group">
+                                <!-- Navigation Arrows -->
+                                <template x-if="imagesCount > 1">
+                                    <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 flex items-center justify-between p-4 z-10">
+                                        <button x-show="activeIndex > 0" @click="scrollTo(activeIndex - 1)" class="bg-white/10 hover:bg-white/20 text-white rounded-full p-2 transition transform active:scale-95">
+                                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+                                        </button>
+                                        <div x-show="activeIndex === 0"></div>
+                                        <button x-show="activeIndex < imagesCount - 1" @click="scrollTo(activeIndex + 1)" class="bg-white/10 hover:bg-white/20 text-white rounded-full p-2 transition transform active:scale-95">
+                                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+                                        </button>
+                                    </div>
+                                </template>
+
+                                <!-- Images Scroll -->
+                                <div 
+                                    x-ref="modalSlider"
+                                    @scroll.debounce.50ms="updateActiveIndex()"
+                                    class="flex h-full w-full overflow-x-auto snap-x snap-mandatory hide-scrollbar">
+                                    @foreach($images as $image)
+                                        <div class="flex-shrink-0 w-full h-full snap-center flex items-center justify-center">
+                                            <img src="{{ $image }}" class="max-w-full max-h-full object-contain">
+                                        </div>
+                                    @endforeach
+                                </div>
+                                
+                                <!-- Dots for Modal -->
+                                <template x-if="imagesCount > 1">
+                                    <div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex space-x-1.5 z-10">
+                                        @foreach($images as $index => $image)
+                                            <div 
+                                                :class="activeIndex === {{ $index }} ? 'bg-indigo-500 scale-125' : 'bg-white/30'"
+                                                class="w-1.5 h-1.5 rounded-full transition-all duration-300"></div>
+                                        @endforeach
+                                    </div>
+                                </template>
                             </div>
                             
                             <!-- Right: Comments Area -->
@@ -173,6 +299,7 @@
                                                 <svg x-cloak x-show="liked" class="w-6 h-6 text-red-500" fill="currentColor" stroke="none" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd" /></svg>
                                             </button>
                                             <button @click="$refs.modalCommentInput.focus()" class="hover:text-gray-500 transition transform active:scale-90"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg></button>
+                                            <a href="{{ route('messages.show', $post->user->id) }}" class="hover:text-gray-500 transition transform active:scale-90"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg></a>
                                         </div>
                                     </div>
                                     <div class="mb-2 font-semibold text-sm text-gray-900"><span x-text="likesCount"></span> likes</div>

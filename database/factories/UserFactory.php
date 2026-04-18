@@ -32,10 +32,12 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
             'role' => 'customer',
+            'starting_price' => fake()->randomElement([5000, 8000, 12000, 15000, 25000, 35000, 45000, 50000]),
             'bio' => fake()->sentence(),
             'location' => fake()->city(),
         ];
     }
+
 
     /**
      * Indicate that the model's email address should be unverified.

@@ -40,13 +40,18 @@ class DatabaseSeeder extends Seeder
         ]);
         Post::factory(6)->create(['user_id' => $mainPhotographer->id]);
 
-        // 4. Extra photographers with Wedding and Wildlife themes
+        // 4. Extra photographers with varied styles
         $styles = [
             'International Wedding & Bridal Portrait Specialist',
             'Award-winning Nature & Wildlife Photographer',
             'Destination Wedding Photographer for adventurous couples',
             'Wildlife Conservationist & Professional Safari Photographer',
-            'Elegant Wedding Cinematography & High-end Photography'
+            'Elegant Wedding Cinematography & High-end Photography',
+            'Candid Wedding Moments & Emotional Storyteller',
+            'Landscape Architecture & Luxury Interior Photographer',
+            'Fine Art Fashion & editorial Specialist',
+            'Macro Nature Photography & Insect Life Expert',
+            'Vintage Style Wedding & Retro Portrait Artist'
         ];
 
         foreach ($styles as $index => $style) {
@@ -55,9 +60,39 @@ class DatabaseSeeder extends Seeder
                 'bio' => $style,
             ]);
 
-            Post::factory(rand(5, 8))->create([
+            // Add Avatar for Photographer
+            try {
+                $avatarUrl = "https://i.pravatar.cc/300?u=" . $photographer->email;
+                $photographer->addMediaFromUrl($avatarUrl)->toMediaCollection('avatar');
+            } catch (\Exception $e) {}
+
+            Post::factory(rand(4, 10))->create([
                 'user_id' => $photographer->id,
             ]);
+
+
+            // Add a story for every second photographer
+            if ($index % 2 == 0) {
+                Post::factory()->create([
+                    'user_id' => $photographer->id,
+                    'share_as_story' => true,
+                    'caption' => 'Check out my latest shoot behind the scenes!',
+                ]);
+            }
         }
+
+
+        // 5. Add more customers to balance the user base (15 more)
+        User::factory(15)->create([
+            'role' => 'customer',
+        ]);
+
+        // 6. Seed Interactions (Likes, Comments)
+        $this->call(EngagementSeeder::class);
+
+        // 7. Seed Messages
+        $this->call(MessageSeeder::class);
     }
 }
+
+

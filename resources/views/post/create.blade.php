@@ -31,10 +31,10 @@
                 </div>
 
                 <!-- Empty State -->
-                <div x-show="!mediaUrl" 
+                <div x-show="mediaUrls.length === 0" 
                      @dragover.prevent="isHovering = true" 
                      @dragleave.prevent="isHovering = false" 
-                     @drop.prevent="isHovering = false; handleFile($event.dataTransfer.files[0])"
+                     @drop.prevent="isHovering = false; handleFiles($event.dataTransfer.files)"
                      class="flex flex-col items-center justify-center p-12 text-center w-full h-full transition-all duration-500 ease-out"
                      :class="isHovering ? 'bg-indigo-50/50 scale-[1.02]' : 'bg-gray-50/50'">
                     
@@ -77,28 +77,60 @@
                     </div>
                 </div>
 
-                <!-- Preview State -->
-                <div x-show="mediaUrl" x-cloak class="w-full h-full relative bg-gray-50 flex items-center justify-center p-6 overflow-hidden">
+                 <!-- Preview State (Multi-image Slider) -->
+                <div x-show="mediaUrls.length > 0" x-cloak class="w-full h-full relative bg-gray-50 flex items-center justify-center p-6 overflow-hidden">
                     <div class="absolute inset-0 bg-gradient-to-br from-indigo-500/5 to-transparent"></div>
                     
-                    <div class="relative w-full h-full rounded-2xl overflow-hidden shadow-2xl border border-white bg-white/20 backdrop-blur-sm">
-                        <template x-if="type === 'post'">
-                            <img :src="mediaUrl" class="w-full h-full object-contain transition-opacity duration-700" :class="mediaUrl ? 'opacity-100' : 'opacity-0'">
+                    <div class="relative w-full h-full rounded-2xl overflow-hidden shadow-2xl border border-white bg-white/20 backdrop-blur-sm group/preview">
+                        <!-- Navigation Arrows -->
+                        <template x-if="type === 'post' && mediaUrls.length > 1">
+                            <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 flex items-center justify-between px-4 z-20 opacity-0 group-hover/preview:opacity-100 transition-opacity">
+                                <button type="button" x-show="activeIndex > 0" @click="activeIndex--" class="bg-white/80 text-gray-800 p-2 rounded-full shadow-lg hover:bg-white transition transform active:scale-90">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
+                                </button>
+                                <div x-show="activeIndex === 0"></div>
+                                <button type="button" x-show="activeIndex < mediaUrls.length - 1" @click="activeIndex++" class="bg-white/80 text-gray-800 p-2 rounded-full shadow-lg hover:bg-white transition transform active:scale-90">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
+                                </button>
+                            </div>
                         </template>
-                        <template x-if="type === 'reel'">
-                            <video :src="mediaUrl" class="w-full h-full object-contain" controls autoplay muted loop></video>
-                        </template>
+
+                        <div class="flex h-full transition-transform duration-500 ease-out" :style="`transform: translateX(-${activeIndex * 100}%)`">
+                            <template x-for="(url, index) in mediaUrls" :key="index">
+                                <div class="flex-shrink-0 w-full h-full flex items-center justify-center">
+                                    <template x-if="type === 'post'">
+                                        <img :src="url" class="w-full h-full object-contain">
+                                    </template>
+                                    <template x-if="type === 'reel'">
+                                        <video :src="url" class="w-full h-full object-contain" controls autoplay muted loop></video>
+                                    </template>
+                                </div>
+                            </template>
+                        </div>
                     </div>
 
-                    <button type="button" @click="mediaUrl = null; $refs.mediaInput.value = ''" 
-                            class="absolute top-8 right-8 bg-white/80 hover:bg-red-500 hover:text-white text-gray-800 p-2.5 rounded-full backdrop-blur-xl transition-all duration-300 shadow-xl z-20 border border-white">
+                    <!-- Remove Button (Current Image) -->
+                    <button type="button" @click="removeMedia(activeIndex)" 
+                            class="absolute top-8 right-8 bg-white/80 hover:bg-red-500 hover:text-white text-gray-800 p-2.5 rounded-full backdrop-blur-xl transition-all duration-300 shadow-xl z-30 border border-white">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
                     
+                    <!-- Multi-image Indicator -->
                     <div class="absolute bottom-8 right-8 bg-white/80 text-gray-800 px-3 py-1.5 rounded-lg text-xs backdrop-blur-xl z-20 font-bold shadow-lg border border-white flex items-center space-x-2">
                         <svg class="w-3 h-3 text-indigo-500" fill="currentColor" viewBox="0 0 20 20"><path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a2 2 0 012-2h12a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z"></path></svg>
-                        <span x-text="type === 'post' ? '1 / 1' : '00:15'"></span>
+                        <span x-text="type === 'post' ? (activeIndex + 1) + ' / ' + mediaUrls.length : '00:15'"></span>
                     </div>
+
+                    <!-- Dots (for posts) -->
+                    <template x-if="type === 'post' && mediaUrls.length > 1">
+                        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex space-x-1.5 z-20">
+                            <template x-for="(url, index) in mediaUrls" :key="index">
+                                <div @click="activeIndex = index" 
+                                     :class="activeIndex === index ? 'bg-indigo-600 scale-125' : 'bg-gray-300 scale-100'"
+                                     class="w-1.5 h-1.5 rounded-full transition-all duration-300 cursor-pointer"></div>
+                            </template>
+                        </div>
+                    </template>
                 </div>
             </div>
 
@@ -108,9 +140,9 @@
                 <form id="post-form" action="{{ route('post.store') }}" method="POST" enctype="multipart/form-data" class="flex flex-col h-full relative">
                     @csrf
                     <input type="hidden" name="type" x-model="type">
-                    <input type="file" id="media" name="media" class="hidden" x-ref="mediaInput"
+                    <input type="file" id="media" name="media[]" class="hidden" x-ref="mediaInput" multiple
                            :accept="type === 'post' ? 'image/jpeg,image/png,image/gif,image/webp' : 'video/mp4,video/quicktime,video/x-msvideo'" 
-                           @change="handleFile($event.target.files[0])" />
+                           @change="handleFiles($event.target.files)" />
 
                     <!-- Desktop Header -->
                     <div class="hidden md:flex items-center justify-between px-6 py-4 border-b border-gray-100 sticky top-0 bg-white z-20">
@@ -265,8 +297,8 @@
         function editor() {
             return {
                 type: 'post',
-                imageUrl: null,
-                mediaUrl: null,
+                mediaUrls: [],
+                activeIndex: 0,
                 isHovering: false,
                 caption: '',
                 charLimit: 2200,
@@ -274,9 +306,29 @@
                 allowComments: true,
                 shareStory: true,
                 scheduled: false,
-                handleFile(file) {
-                    if (!file) return;
-                    this.mediaUrl = URL.createObjectURL(file);
+                handleFiles(files) {
+                    if (!files || files.length === 0) return;
+                    
+                    const newFiles = Array.from(files);
+                    if (this.type === 'reel') {
+                        // For reels, we still take only one
+                        this.mediaUrls = [URL.createObjectURL(newFiles[0])];
+                        this.activeIndex = 0;
+                    } else {
+                        // For posts, we allow multiple
+                        const newUrls = newFiles.map(file => URL.createObjectURL(file));
+                        this.mediaUrls = [...this.mediaUrls, ...newUrls];
+                        this.activeIndex = this.mediaUrls.length - 1;
+                    }
+                },
+                removeMedia(index) {
+                    this.mediaUrls.splice(index, 1);
+                    if (this.activeIndex >= this.mediaUrls.length) {
+                        this.activeIndex = Math.max(0, this.mediaUrls.length - 1);
+                    }
+                    if (this.mediaUrls.length === 0) {
+                        this.$refs.mediaInput.value = '';
+                    }
                 }
             }
         }

@@ -5,6 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ config('app.name', 'PhotoJan') }} - Feed</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        [x-cloak] { display: none !important; }
+    </style>
 </head>
 <body class="font-sans text-gray-900 antialiased bg-gray-50 flex">
 

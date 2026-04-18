@@ -27,8 +27,18 @@ Route::middleware('auth')->group(function () {
     // Public User Profile Route
     // Messaging Routes
     Route::get('/messages', [App\Http\Controllers\MessageController::class, 'index'])->name('messages.index');
+    Route::get('/messages/search', [App\Http\Controllers\MessageController::class, 'searchUsers'])->name('messages.search');
     Route::get('/messages/{user}', [App\Http\Controllers\MessageController::class, 'show'])->name('messages.show');
     Route::post('/messages', [App\Http\Controllers\MessageController::class, 'store'])->name('messages.store');
+
+    // Booking Routes
+    Route::post('/bookings', [App\Http\Controllers\BookingController::class, 'store'])->name('bookings.store');
+    Route::patch('/bookings/{booking}/status', [App\Http\Controllers\BookingController::class, 'updateStatus'])->name('bookings.status');
+
+    // Review Routes
+    Route::post('/reviews', [App\Http\Controllers\ReviewController::class, 'store'])->name('reviews.store');
+
+
     
     Route::get('/u/{user}', [App\Http\Controllers\Photographer\PhotographerDashboardController::class, 'show'])->name('photographer.profile');
     

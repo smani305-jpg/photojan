@@ -19,16 +19,36 @@
                     </div>
                     
                     <form action="{{ route('customer.explore') }}" method="GET" class="flex flex-col sm:flex-row w-full lg:w-auto gap-3">
+                        <!-- Category Select -->
+                        <div class="relative group min-w-[180px]">
+                            <select name="category" onchange="this.form.submit()" 
+                                    class="block w-full px-5 py-3.5 text-sm border-gray-200 focus:ring-2 focus:ring-indigo-500 rounded-2xl bg-gray-50 text-gray-700 font-bold shadow-sm appearance-none cursor-pointer">
+                                <option value="">Every Category</option>
+                                @foreach($categories as $category)
+                                    <option value="{{ $category }}" {{ request('category') == $category ? 'selected' : '' }}>
+                                        {{ $category }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <!-- Price Select -->
+                        <div class="relative group min-w-[150px]">
+                            <select name="max_price" onchange="this.form.submit()" 
+                                    class="block w-full px-5 py-3.5 text-sm border-gray-200 focus:ring-2 focus:ring-indigo-500 rounded-2xl bg-gray-50 text-gray-700 font-bold shadow-sm appearance-none cursor-pointer">
+                                <option value="">Any Price</option>
+                                <option value="5000" {{ request('max_price') == '5000' ? 'selected' : '' }}>Under ₹5k</option>
+                                <option value="10000" {{ request('max_price') == '10000' ? 'selected' : '' }}>Under ₹10k</option>
+                                <option value="25000" {{ request('max_price') == '25000' ? 'selected' : '' }}>Under ₹25k</option>
+                                <option value="50000" {{ request('max_price') == '50000' ? 'selected' : '' }}>Under ₹50k</option>
+                            </select>
+                        </div>
+
                         <!-- Location Select -->
-                        <div class="relative group min-w-[200px]">
-                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                                <svg class="h-5 w-5 text-indigo-500 transition group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                                </svg>
-                            </div>
+                        <div class="relative group min-w-[180px]">
                             <select name="location" onchange="this.form.submit()" 
-                                    class="block w-full pl-11 pr-10 py-3.5 text-sm border-gray-200 focus:ring-2 focus:ring-indigo-500 rounded-2xl bg-gray-50 text-gray-700 font-bold shadow-sm hover:shadow-md transition-all appearance-none cursor-pointer">
-                                <option value="">Everywhere (Kerala)</option>
+                                    class="block w-full px-5 py-3.5 text-sm border-gray-200 focus:ring-2 focus:ring-indigo-500 rounded-2xl bg-gray-50 text-gray-700 font-bold shadow-sm appearance-none cursor-pointer">
+                                <option value="">Everywhere</option>
                                 @foreach($districts as $district)
                                     <option value="{{ $district->name }}" {{ request('location') == $district->name ? 'selected' : '' }}>
                                         {{ $district->name }}
@@ -109,7 +129,17 @@
                             </div>
 
                             <h4 class="text-xl font-extrabold text-gray-900 tracking-tight">{{ $photographer->name }}</h4>
-                            <p class="text-xs font-bold text-indigo-500 uppercase tracking-widest mb-4">Professional Talent</p>
+                            
+                            <!-- Rating -->
+                            <div class="flex items-center justify-center space-x-1 mt-1 mb-1">
+                                @php $rating = round($photographer->reviews_avg_rating ?? 5); @endphp
+                                @for($i = 1; $i <= 5; $i++)
+                                    <svg class="w-4 h-4 {{ $i <= $rating ? 'text-yellow-400' : 'text-gray-200' }}" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+                                @endfor
+                                <span class="text-xs font-bold text-gray-400 ml-1">({{ number_format($photographer->reviews_avg_rating ?? 5, 1) }})</span>
+                            </div>
+
+                            <p class="text-xs font-bold text-indigo-500 uppercase tracking-widest mb-4">Starts at ₹{{ number_format($photographer->starting_price ?? 15000) }}</p>
                             
                             <!-- Stats Row -->
                             <div class="flex items-center justify-center space-x-6 mb-6 border-y border-gray-50 py-3">

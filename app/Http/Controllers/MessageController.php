@@ -104,8 +104,34 @@ class MessageController extends Controller
     }
 
     /**
+     * Search for users to start a new conversation.
+     */
+    public function searchUsers(Request $request)
+    {
+        $search = $request->get('q');
+        $users = User::where('id', '!=', auth()->id())
+            ->where(function($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('username', 'like', "%{$search}%");
+            })
+            ->limit(10)
+            ->get()
+            ->map(function($user) {
+                return [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'username' => $user->username,
+                    'avatar' => $user->hasMedia('avatar') ? $user->getFirstMediaUrl('avatar') : "https://ui-avatars.com/api/?name=".urlencode($user->name)."&background=random",
+                ];
+            });
+
+        return response()->json($users);
+    }
+
+    /**
      * Helper to get conversations (DRY)
      */
+
     protected function getConversations()
     {
         $userId = auth()->id();

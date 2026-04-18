@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::table('posts', function (Blueprint $table) {
             $table->enum('type', ['post', 'reel'])->default('post')->after('user_id');
             $table->boolean('allow_comments')->default(true)->after('location');
-            $table->boolean('share_as_story')->default(true)->after('allow_comments');
+            $table->boolean('share_as_story')->default(false)->after('allow_comments');
             $table->timestamp('scheduled_at')->nullable()->after('share_as_story');
         });
     }
