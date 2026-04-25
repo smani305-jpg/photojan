@@ -1,230 +1,226 @@
-<x-app-layout>
-    <x-slot name="header">
-        <div class="flex justify-between items-center">
-            <h2 class="text-2xl font-bold text-gray-800 tracking-tight leading-tight">
-                {{ __('Explore Talent') }}
-            </h2>
-        </div>
+<x-social-layout>
+    <x-slot name="title">Explore Talent - PhotoJan</x-slot>
+    <x-slot name="head">
+        <style>
+            .hide-scrollbar::-webkit-scrollbar { display: none; }
+            .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+            
+            /* Flatpickr Custom Theme */
+            .flatpickr-calendar {
+                background: rgba(255, 255, 255, 0.95) !important;
+                backdrop-filter: blur(10px);
+                border-radius: 2rem !important;
+                border: 1px solid #f3f4f6 !important;
+                box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1) !important;
+                padding: 10px;
+                font-family: inherit !important;
+            }
+            .flatpickr-day.selected {
+                background: #4f46e5 !important;
+                border-color: #4f46e5 !important;
+                border-radius: 12px !important;
+            }
+            .flatpickr-day:hover {
+                background: #f5f3ff !important;
+                border-radius: 12px !important;
+            }
+            .flatpickr-months .flatpickr-month {
+                color: #111827 !important;
+                fill: #111827 !important;
+            }
+            .flatpickr-current-month .flatpickr-monthDropdown-months {
+                font-weight: 900 !important;
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+            }
+            .flatpickr-weekday {
+                font-weight: 900 !important;
+                color: #9ca3af !important;
+                font-size: 10px !important;
+                text-transform: uppercase;
+            }
+        </style>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+        <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     </x-slot>
 
-    <div class="py-12 bg-gray-50 min-h-screen">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-lg rounded-2xl p-8 border border-gray-100">
-                
-                <!-- Search & Filters -->
-                <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-12 gap-6">
-                    <div class="flex-1">
-                        <h3 class="text-4xl font-extrabold text-gray-900 tracking-tight">Discover Photographers</h3>
-                        <p class="text-gray-500 mt-2 font-medium">Connect with the top professional talent in Kerala.</p>
+    <div class="max-w-6xl w-full mx-auto px-4 py-8">
+        <!-- Header Section (Marketplace Style) -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-8 mb-12">
+            <div class="flex items-center space-x-6">
+                <a href="{{ route('hub') }}" class="w-14 h-14 rounded-2xl bg-white shadow-sm border border-gray-100 flex items-center justify-center text-gray-400 hover:text-indigo-600 transition-all hover:shadow-lg active:scale-95">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
+                </a>
+                <div>
+                    <h1 class="text-4xl font-black text-gray-900 tracking-tight">Explore Talent</h1>
+                    <p class="text-gray-400 font-bold uppercase text-[10px] tracking-widest mt-1">Discovery / Photographers</p>
+                </div>
+            </div>
+            
+            <div class="flex flex-col gap-6 w-full">
+                <!-- Search Bar (Full Width) -->
+                <form action="{{ route('customer.explore') }}" method="GET" x-data="{}" class="w-full">
+                    <div class="relative group">
+                        <div class="absolute inset-y-0 left-0 pl-6 flex items-center pointer-events-none">
+                            <svg class="h-5 w-5 text-gray-400 group-focus-within:text-indigo-500 transition-colors" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                        <input type="text" name="search" value="{{ request('search') }}" 
+                               @input.debounce.500ms="$el.closest('form').submit()"
+                               placeholder="Search photographers by name, username or bio..." 
+                               class="pl-16 pr-6 py-4 w-full border-transparent bg-gray-50 rounded-[2rem] focus:ring-4 focus:ring-indigo-500/10 focus:bg-white text-sm font-bold transition-all outline-none uppercase tracking-widest text-gray-700 shadow-sm">
+                        
+                        <!-- Keep other filters in search -->
+                        @if(request('availability')) <input type="hidden" name="availability" value="{{ request('availability') }}"> @endif
+                        @if(request('date')) <input type="hidden" name="date" value="{{ request('date') }}"> @endif
+                        @if(request('location')) <input type="hidden" name="location" value="{{ request('location') }}"> @endif
+                        @if(request('category')) <input type="hidden" name="category" value="{{ request('category') }}"> @endif
                     </div>
-                    
-                    <form action="{{ route('customer.explore') }}" method="GET" class="flex flex-col sm:flex-row w-full lg:w-auto gap-3">
-                        <!-- Category Select -->
-                        <div class="relative group min-w-[180px]">
-                            <select name="category" onchange="this.form.submit()" 
-                                    class="block w-full px-5 py-3.5 text-sm border-gray-200 focus:ring-2 focus:ring-indigo-500 rounded-2xl bg-gray-50 text-gray-700 font-bold shadow-sm appearance-none cursor-pointer">
-                                <option value="">Every Category</option>
-                                @foreach($categories as $category)
-                                    <option value="{{ $category }}" {{ request('category') == $category ? 'selected' : '' }}>
-                                        {{ $category }}
-                                    </option>
-                                @endforeach
-                            </select>
+                </form>
+
+                <!-- Filters Form (2 per row Grid Style) -->
+                <form action="{{ route('customer.explore') }}" method="GET" id="searchForm" class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+                    @if(request('search')) <input type="hidden" name="search" value="{{ request('search') }}"> @endif
+                    <!-- Row 1: Availability & Date -->
+                    <div class="flex items-center gap-4">
+                        <!-- Availability Toggle -->
+                        <div class="flex p-1 bg-gray-100 rounded-2xl flex-1">
+                            <label class="flex-1">
+                                <input type="radio" name="availability" value="" @click="showDate = false; $nextTick(() => $el.closest('form').submit())" {{ !request('availability') ? 'checked' : '' }} class="hidden peer">
+                                <div class="py-2.5 text-[10px] font-black uppercase tracking-widest text-center cursor-pointer rounded-xl transition-all duration-300 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:shadow-md text-gray-400">
+                                    All Talent
+                                </div>
+                            </label>
+                            <label class="flex-1">
+                                <input type="radio" name="availability" value="available" @click="showDate = true; if(!{{ request('date') ? 'true' : 'false' }}) $nextTick(() => $el.closest('form').submit())" {{ request('availability') === 'available' ? 'checked' : '' }} class="hidden peer">
+                                <div class="py-2.5 text-[10px] font-black uppercase tracking-widest text-center cursor-pointer rounded-xl transition-all duration-300 peer-checked:bg-green-500 peer-checked:text-white peer-checked:shadow-md text-gray-400">
+                                    Available
+                                </div>
+                            </label>
                         </div>
 
-                        <!-- Price Select -->
-                        <div class="relative group min-w-[150px]">
-                            <select name="max_price" onchange="this.form.submit()" 
-                                    class="block w-full px-5 py-3.5 text-sm border-gray-200 focus:ring-2 focus:ring-indigo-500 rounded-2xl bg-gray-50 text-gray-700 font-bold shadow-sm appearance-none cursor-pointer">
-                                <option value="">Any Price</option>
-                                <option value="5000" {{ request('max_price') == '5000' ? 'selected' : '' }}>Under ₹5k</option>
-                                <option value="10000" {{ request('max_price') == '10000' ? 'selected' : '' }}>Under ₹10k</option>
-                                <option value="25000" {{ request('max_price') == '25000' ? 'selected' : '' }}>Under ₹25k</option>
-                                <option value="50000" {{ request('max_price') == '50000' ? 'selected' : '' }}>Under ₹50k</option>
-                            </select>
+                        <!-- Date Picker (Flatpickr) -->
+                        <div x-show="showDate" x-transition class="relative flex-1">
+                            <input type="text" id="datePicker" name="date" value="{{ request('date', date('Y-m-d')) }}" 
+                                   class="w-full pl-12 pr-6 py-3.5 rounded-2xl border-gray-100 bg-white shadow-sm focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition font-black text-xs uppercase tracking-widest text-gray-700 min-w-[180px]">
+                            <div class="absolute left-5 top-1/2 -translate-y-1/2 pointer-events-none text-indigo-500">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            </div>
                         </div>
+                    </div>
 
+                    <!-- Row 2: Location & Category -->
+                    <div class="flex items-center gap-4">
                         <!-- Location Select -->
-                        <div class="relative group min-w-[180px]">
-                            <select name="location" onchange="this.form.submit()" 
-                                    class="block w-full px-5 py-3.5 text-sm border-gray-200 focus:ring-2 focus:ring-indigo-500 rounded-2xl bg-gray-50 text-gray-700 font-bold shadow-sm appearance-none cursor-pointer">
-                                <option value="">Everywhere</option>
+                        <div class="relative flex-1">
+                            <select name="location" onchange="this.form.submit()" class="w-full pl-6 pr-12 py-3.5 rounded-2xl border-gray-100 bg-white shadow-sm focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition font-black text-xs uppercase tracking-widest text-gray-700 appearance-none">
+                                <option value="">All Districts</option>
                                 @foreach($districts as $district)
-                                    <option value="{{ $district->name }}" {{ request('location') == $district->name ? 'selected' : '' }}>
-                                        {{ $district->name }}
-                                    </option>
+                                    <option value="{{ $district->name }}" {{ request('location') == $district->name ? 'selected' : '' }}>{{ $district->name }}</option>
                                 @endforeach
                             </select>
+                            <div class="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none">
+                                <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                            </div>
                         </div>
 
-                        <!-- Search Box -->
-                        <div class="relative flex-grow sm:min-w-[300px]">
-                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                                <svg class="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/>
-                                </svg>
+                        <!-- Category Filter -->
+                        <div class="relative flex-1">
+                            <select name="category" onchange="this.form.submit()" class="w-full pl-6 pr-12 py-3.5 rounded-2xl border-gray-100 bg-white shadow-sm focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition font-black text-xs uppercase tracking-widest text-gray-700 appearance-none">
+                                <option value="">All Categories</option>
+                                @foreach($categories as $category)
+                                    <option value="{{ $category }}" {{ request('category') == $category ? 'selected' : '' }}>{{ $category }}</option>
+                                @endforeach
+                            </select>
+                            <div class="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none">
+                                <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
                             </div>
-                            <input type="text" name="search" value="{{ request('search') }}" 
-                                   placeholder="Search by name or style..." 
-                                   class="pl-11 pr-24 py-3.5 w-full border-gray-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 bg-gray-50 text-sm font-medium shadow-sm transition-all focus:bg-white">
-                            <button type="submit" style="background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);" 
-                                    class="absolute right-1 top-1 bottom-1 text-white px-6 rounded-xl font-bold text-xs uppercase tracking-widest hover:opacity-90 transition shadow-lg active:scale-95">
-                                Find
-                            </button>
                         </div>
-                    </form>
-                </div>
-                
-                <!-- Photographer Grid -->
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    
-                    @foreach($photographers as $photographer)
-                    <!-- Card -->
-                    <div x-data="{ openInquiry: false }" class="group bg-white rounded-[2rem] border border-gray-100 overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2">
-                        <!-- Portfolio Header -->
-                        <div class="h-40 relative border-b border-gray-50 overflow-hidden">
-                            @php
-                                $latestPost = $photographer->posts->first();
-                                $imageUrl = $latestPost ? $latestPost->getFirstMediaUrl('posts') : null;
-                                
-                                // Determine specialization keyword
-                                $isWildlife = str_contains(strtolower($photographer->bio), 'wildlife') || str_contains(strtolower($photographer->bio), 'nature');
-                                $isWedding = str_contains(strtolower($photographer->bio), 'wedding') || str_contains(strtolower($photographer->bio), 'bridal');
-                            @endphp
-                            
-                            @if($imageUrl)
-                                <img src="{{ $imageUrl }}" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110 filter blur-[2px] opacity-40">
-                                <div class="absolute inset-0 bg-gradient-to-b from-white/20 to-white/90"></div>
-                            @else
-                                <div class="w-full h-full bg-gradient-to-br from-indigo-50 to-purple-50 flex items-center justify-center"></div>
-                            @endif
-
-                            <!-- Floating Badge -->
-                            @if($isWedding || $isWildlife)
-                            <div class="absolute top-4 left-4 z-20">
-                                <span class="px-3 py-1 bg-white/80 backdrop-blur-md rounded-full text-[10px] font-bold uppercase tracking-widest shadow-sm {{ $isWildlife ? 'text-green-600' : 'text-pink-600' }}">
-                                    {{ $isWildlife ? 'Wildlife Expert' : 'Wedding Expert' }}
-                                </span>
-                            </div>
-                            @endif
-
-                            <!-- Message Button -->
-                            <button @click="openInquiry = true" 
-                                    class="absolute top-4 right-4 z-20 p-2 bg-white/80 backdrop-blur-md rounded-xl text-indigo-600 shadow-sm hover:bg-white hover:scale-110 transition active:scale-95">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
-                            </button>
-                        </div>
-
-                        <!-- Profile Section -->
-                        <div class="px-6 pb-8 text-center -mt-16 relative z-10">
-                            <!-- Large Avatar -->
-                            <div class="mx-auto w-24 h-24 bg-white rounded-3xl p-1 shadow-xl border border-white mb-4 transform transition-transform duration-500 group-hover:scale-105 group-hover:rotate-3">
-                                @if($photographer->hasMedia('avatar'))
-                                    <img src="{{ $photographer->getFirstMediaUrl('avatar') }}" alt="{{ $photographer->name }}" class="w-full h-full object-cover rounded-[1.2rem]">
-                                @else
-                                    <div class="w-full h-full bg-gradient-to-br from-indigo-500 to-purple-600 rounded-[1.2rem] flex items-center justify-center text-white font-bold text-3xl uppercase shadow-inner">
-                                        {{ substr($photographer->name, 0, 1) }}
-                                    </div>
-                                @endif
-                            </div>
-
-                            <h4 class="text-xl font-extrabold text-gray-900 tracking-tight">{{ $photographer->name }}</h4>
-                            
-                            <!-- Rating -->
-                            <div class="flex items-center justify-center space-x-1 mt-1 mb-1">
-                                @php $rating = round($photographer->reviews_avg_rating ?? 5); @endphp
-                                @for($i = 1; $i <= 5; $i++)
-                                    <svg class="w-4 h-4 {{ $i <= $rating ? 'text-yellow-400' : 'text-gray-200' }}" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
-                                @endfor
-                                <span class="text-xs font-bold text-gray-400 ml-1">({{ number_format($photographer->reviews_avg_rating ?? 5, 1) }})</span>
-                            </div>
-
-                            <p class="text-xs font-bold text-indigo-500 uppercase tracking-widest mb-4">Starts at ₹{{ number_format($photographer->starting_price ?? 15000) }}</p>
-                            
-                            <!-- Stats Row -->
-                            <div class="flex items-center justify-center space-x-6 mb-6 border-y border-gray-50 py-3">
-                                <div class="text-center">
-                                    <span class="block text-sm font-extrabold text-gray-900">{{ $photographer->posts_count ?? 0 }}</span>
-                                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-tighter">Posts</span>
-                                </div>
-                                <div class="w-px h-6 bg-gray-100"></div>
-                                <div class="text-center">
-                                    <span class="block text-sm font-extrabold text-gray-900">{{ $photographer->likes_count ?? 0 }}</span>
-                                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-tighter">Likes</span>
-                                </div>
-                            </div>
-
-                            <p class="text-gray-500 text-sm leading-relaxed line-clamp-2 mb-6 min-h-[40px] italic">"{{ $photographer->bio ?? 'Ready to capture your next big moment.' }}"</p>
-                            
-                            <div class="flex items-center justify-center text-xs text-gray-400 font-bold mb-6">
-                                <svg class="w-4 h-4 mr-1.5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path></svg>
-                                {{ $photographer->location ?? 'Kerala, India' }}
-                            </div>
-                            
-                            <a href="{{ route('photographer.profile', $photographer) }}" 
-                               class="group/btn relative inline-flex items-center justify-center w-full py-3.5 px-6 font-bold text-white transition-all duration-300 rounded-2xl overflow-hidden shadow-lg hover:shadow-indigo-200">
-                                <div class="absolute inset-0 bg-gradient-to-r from-indigo-600 to-purple-600 transition-all duration-300 group-hover/btn:scale-105"></div>
-                                <span class="relative flex items-center">
-                                    View Portfolio 
-                                    <svg class="w-4 h-4 ml-2 transition-transform duration-300 group-hover/btn:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
-                                </span>
-                            </a>
-                        </div>
-
-                        <!-- Inquiry Modal -->
-                        <template x-if="openInquiry">
-                            <div class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-                                <div @click.away="openInquiry = false" class="bg-white rounded-[2.5rem] w-full max-w-md shadow-2xl p-8 overflow-hidden relative">
-                                    <div class="absolute top-0 right-0 p-4">
-                                        <button @click="openInquiry = false" class="text-gray-400 hover:text-gray-900 transition p-2">
-                                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                                        </button>
-                                    </div>
-
-                                    <div class="text-center mb-8">
-                                        <div class="mx-auto w-20 h-20 bg-indigo-50 rounded-3xl flex items-center justify-center text-indigo-600 mb-4">
-                                            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                                        </div>
-                                        <h3 class="text-2xl font-extrabold text-gray-900">Contact {{ explode(' ', $photographer->name)[0] }}</h3>
-                                        <p class="text-sm font-medium text-gray-500 mt-2 text-center">Check availability for your event date</p>
-                                    </div>
-
-                                    <form action="{{ route('messages.store') }}" method="POST" class="space-y-6">
-                                        @csrf
-                                        <input type="hidden" name="receiver_id" value="{{ $photographer->id }}">
-                                        
-                                        <div>
-                                            <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 ml-1">Event Date</label>
-                                            <input type="date" name="booking_date" required min="{{ date('Y-m-d') }}"
-                                                   class="w-full px-5 py-3.5 bg-gray-50 border-0 rounded-2xl focus:ring-2 focus:ring-indigo-500 font-bold text-gray-700 shadow-sm transition">
-                                        </div>
-
-                                        <div>
-                                            <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 ml-1">Your Message</label>
-                                            <textarea name="content" rows="4" required placeholder="Hi {{ explode(' ', $photographer->name)[0] }}! I'm interested in booking you for my event. Are you available?"
-                                                      class="w-full px-5 py-3.5 bg-gray-50 border-0 rounded-2xl focus:ring-2 focus:ring-indigo-500 font-medium text-gray-700 shadow-sm transition"></textarea>
-                                        </div>
-
-                                        <button type="submit" style="background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);"
-                                                class="w-full py-4 text-white font-bold rounded-2xl shadow-xl hover:shadow-indigo-200 transition-all active:scale-95 transform">
-                                            Send Inquiry
-                                        </button>
-                                    </form>
-                                </div>
-                            </div>
-                        </template>
                     </div>
-                    @endforeach
-                    
-                    @if($photographers->isEmpty())
-                        <div class="col-span-full text-center py-20 text-gray-500">
-                            No photographers found matching your search.
-                        </div>
-                    @endif
-                    
-                </div>
-                
+                </form>
             </div>
         </div>
+
+        <!-- Photographer Grid (Marketplace Style) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            @forelse($photographers as $photographer)
+                <div class="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm overflow-hidden hover:shadow-xl transition-all duration-500 group relative">
+                    <a href="{{ route('photographer.profile', $photographer) }}" class="block">
+                        <!-- Profile Portrait -->
+                        <div class="aspect-[4/3] bg-gray-100 relative overflow-hidden">
+                            @php
+                                $imageUrl = $photographer->getFirstMediaUrl('profile_photos');
+                                if(!$imageUrl) {
+                                    // Fallback to a high-quality professional human portrait
+                                    $imageUrl = 'https://i.pravatar.cc/800?u=' . $photographer->id;
+                                }
+                            @endphp
+                            <img src="{{ $imageUrl }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                            
+                            <div class="absolute bottom-6 left-6 px-4 py-2 rounded-xl bg-black/20 backdrop-blur-sm text-white text-[10px] font-bold uppercase tracking-widest flex items-center space-x-2">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path></svg>
+                                <span>{{ $photographer->location ?? 'Kerala' }}</span>
+                            </div>
+                        </div>
+
+                        <div class="p-8 pb-0">
+                            <div class="flex items-start justify-between mb-6">
+                                <div class="flex items-center space-x-4">
+                                    <div class="w-14 h-14 rounded-2xl overflow-hidden border-2 border-indigo-50 shadow-sm">
+                                        <img src="https://ui-avatars.com/api/?name={{ urlencode($photographer->name) }}&background=random&size=200" class="w-full h-full object-cover">
+                                    </div>
+                                    <div>
+                                        <h3 class="text-xl font-black text-gray-900 tracking-tight">{{ $photographer->name }}</h3>
+                                        <div class="flex items-center space-x-2">
+                                            <div class="flex text-yellow-400">
+                                                @php $rating = round($photographer->reviews_avg_rating ?? 5); @endphp
+                                                @for($i = 1; $i <= 5; $i++)
+                                                    <svg class="w-3 h-3 {{ $i <= $rating ? 'fill-current' : 'text-gray-200' }}" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+                                                @endfor
+                                            </div>
+                                            <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest">{{ $photographer->posts_count }} Posts</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+
+                    <div class="p-8 pt-6">
+                        <div class="flex gap-4">
+                            <a href="{{ route('photographer.profile', $photographer) }}" class="flex-1 py-4 rounded-2xl bg-gray-900 text-white font-black text-[10px] uppercase tracking-widest hover:bg-gray-800 transition shadow-lg text-center">
+                                View Portfolio
+                            </a>
+                            <button class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center hover:bg-indigo-100 transition">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            @empty
+                <div class="col-span-full py-24 text-center">
+                    <div class="w-20 h-20 bg-gray-50 rounded-[2rem] flex items-center justify-center mx-auto mb-6 text-gray-200">
+                        <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </div>
+                    <h3 class="text-2xl font-black text-gray-900 mb-2">No photographers found</h3>
+                    <p class="text-gray-500 font-medium">Try adjusting your filters or search terms.</p>
+                </div>
+            @endforelse
+        </div>
     </div>
-</x-app-layout>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            flatpickr("#datePicker", {
+                dateFormat: "Y-m-d",
+                minDate: "today",
+                disableMobile: "true",
+                onChange: function(selectedDates, dateStr, instance) {
+                    instance.element.closest('form').submit();
+                }
+            });
+        });
+    </script>
+</x-social-layout>
+

@@ -29,28 +29,24 @@ class PostFactory extends Factory
     public function configure()
     {
         return $this->afterCreating(function (\App\Models\Post $post) {
-            // Determine theme: mainly wedding images as requested
-            $theme = 'wedding';
+            // Determine theme: exclusively Indian wedding images as requested
+            $theme = 'indian-wedding,bridal,traditional';
             $categories = ['Wedding', 'Wildlife/Nature', 'Fashion/Portrait', 'Maternity/Baby', 'Product/Commercial', 'Travel/Event'];
             $post->category = $categories[array_rand($categories)];
             $post->save();
             
-            // Add between 3 and 5 images per post to make it swippable
+            /* 
+            // Commented out slow image downloads for faster seeding
             $imageCount = rand(3, 5);
-            
             for ($i = 0; $i < $imageCount; $i++) {
-                // Using varied dimensions and random seed to ensure distinct images
                 $width = 1080 + $i;
                 $height = 1080 + $i;
                 $url = "https://loremflickr.com/{$width}/{$height}/{$theme}?random=" . ($post->id * 10 + $i);
-                
                 try {
-                    $post->addMediaFromUrl($url)
-                        ->toMediaCollection('posts');
-                } catch (\Exception $e) {
-                    // Silently fail if network is down or service is unavailable
-                }
+                    $post->addMediaFromUrl($url)->toMediaCollection('posts');
+                } catch (\Exception $e) {}
             }
+            */
         });
     }
 

@@ -7,6 +7,12 @@ use Illuminate\Http\Request;
 
 class PostController extends Controller
 {
+    public function index()
+    {
+        $posts = Post::with('user')->latest()->paginate(12);
+        return view('post.index', compact('posts'));
+    }
+
     public function create()
     {
         return view('post.create');
@@ -55,5 +61,50 @@ class PostController extends Controller
         }
 
         return redirect()->route('photographer.dashboard')->with('status', ucfirst($validated['type']) . ' created successfully!');
+    }
+
+    public function show(Post $post)
+    {
+        $post->load(['user', 'comments.user', 'likes']);
+        return view('post.show', compact('post'));
+    }
+
+    public function edit(Post $post)
+    {
+        if ($post->user_id !== auth()->id()) {
+            abort(403);
+        }
+        return view('post.edit', compact('post'));
+    }
+
+    public function update(Request $request, Post $post)
+    {
+        if ($post->user_id !== auth()->id()) {
+            abort(403);
+        }
+
+        $validated = $request->validate([
+            'caption' => 'nullable|string|max:2200',
+            'location' => 'nullable|string|max:255',
+            'allow_comments' => 'nullable|boolean',
+        ]);
+
+        $post->update([
+            'caption' => $validated['caption'] ?? '',
+            'location' => $validated['location'] ?? null,
+            'allow_comments' => $request->boolean('allow_comments', true),
+        ]);
+
+        return redirect()->route('photographer.dashboard')->with('status', 'Post updated successfully!');
+    }
+
+    public function destroy(Post $post)
+    {
+        if ($post->user_id !== auth()->id()) {
+            abort(403);
+        }
+
+        $post->delete();
+        return redirect()->route('photographer.dashboard')->with('status', 'Post deleted successfully!');
     }
 }

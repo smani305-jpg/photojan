@@ -35,23 +35,23 @@ class DatabaseSeeder extends Seeder
             'email' => 'photographer@email.com',
             'password' => bcrypt('password'),
             'role' => 'photographer',
-            'bio' => 'Professional Wedding & Wildlife Photography. Capturing the beauty of ceremony and nature.',
-            'location' => 'New York, USA',
+            'bio' => 'Premium Indian Wedding Photographer. Specializing in traditional ceremonies, bridal portraits, and cultural storytelling.',
+            'location' => 'Kochi, Kerala',m
         ]);
         Post::factory(6)->create(['user_id' => $mainPhotographer->id]);
 
         // 4. Extra photographers with varied styles
         $styles = [
-            'International Wedding & Bridal Portrait Specialist',
-            'Award-winning Nature & Wildlife Photographer',
-            'Destination Wedding Photographer for adventurous couples',
-            'Wildlife Conservationist & Professional Safari Photographer',
-            'Elegant Wedding Cinematography & High-end Photography',
-            'Candid Wedding Moments & Emotional Storyteller',
-            'Landscape Architecture & Luxury Interior Photographer',
-            'Fine Art Fashion & editorial Specialist',
-            'Macro Nature Photography & Insect Life Expert',
-            'Vintage Style Wedding & Retro Portrait Artist'
+            'Traditional Kerala Wedding & Bridal Portrait Specialist',
+            'Award-winning North Indian Wedding Photographer',
+            'Destination Wedding Specialist for Royal Weddings',
+            'Cultural Storyteller & Professional Marriage Photographer',
+            'Elegant Bridal Cinematography & High-end Portfolio Artist',
+            'Candid Moments & Emotional Wedding Storyteller',
+            'Luxury Wedding Decor & Architecture Photographer',
+            'Fine Art Bridal Fashion Specialist',
+            'Traditional Hindu & Muslim Wedding Photography Expert',
+            'Vintage Style Traditional Marriage & Retro Portrait Artist'
         ];
 
         foreach ($styles as $index => $style) {

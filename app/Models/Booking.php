@@ -9,6 +9,8 @@ class Booking extends Model
 {
     protected $fillable = [
         'customer_id',
+        'customer_name',
+        'customer_phone',
         'photographer_id',
         'event_date',
         'status',

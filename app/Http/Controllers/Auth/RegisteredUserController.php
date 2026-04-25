@@ -20,7 +20,9 @@ class RegisteredUserController extends Controller
      */
     public function create(): View
     {
-        return view('auth.register');
+        return view('auth.register', [
+            'districts' => \App\Models\District::orderBy('name')->get(),
+        ]);
     }
 
     /**
@@ -35,6 +37,7 @@ class RegisteredUserController extends Controller
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'role' => ['required', 'string', 'in:customer,photographer'],
+            'location' => ['nullable', 'string', 'max:255'],
         ]);
 
         $user = User::create([
@@ -42,14 +45,13 @@ class RegisteredUserController extends Controller
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'role' => $request->role,
+            'location' => $request->location,
         ]);
 
         event(new Registered($user));
 
         Auth::login($user);
 
-        $url = route('feed', absolute: false);
-
-        return redirect($url);
+        return redirect()->route('hub');
     }
 }

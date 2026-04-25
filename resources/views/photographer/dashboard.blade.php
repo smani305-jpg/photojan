@@ -1,217 +1,199 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $user->name }} - Photography Portfolio</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    
-    <!-- Using Playfair Display for the serif headers like the image -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet">
-</head>
-<body class="bg-white text-gray-900 font-sans antialiased">
-    
-    <!-- Top Nav (Cream colored) -->
-    <nav class="bg-[#f5ece5] py-6 px-8 flex justify-between items-center shadow-sm">
-        <div class="flex flex-col uppercase tracking-widest text-[#2c2b2a]">
-            <!-- Serif Logo Font -->
-            <span class="text-[28px] font-normal leading-none" style="font-family: 'Playfair Display', serif;">{{ $user->name }}</span>
-            <span class="text-[10px] font-semibold tracking-[0.3em] mt-1 text-gray-600">/ PHOTOGRAPHY</span>
-        </div>
-        <div class="hidden md:flex items-center space-x-8 text-[13px] font-medium text-[#4a4947]">
-            <a href="{{ route('feed') }}" class="hover:text-black transition">Home</a>
-            <a href="#" class="hover:text-black transition text-black border-b border-black pb-1">Portfolio</a>
-            <a href="#" class="hover:text-black transition">About</a>
-            <a href="#" class="hover:text-black transition">Blog</a>
-            <a href="#" class="hover:text-black transition">Contact</a>
-            <a href="{{ route('profile.edit') }}" class="hover:text-black transition ml-4">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-            </a>
-        </div>
-    </nav>
+<x-social-layout>
+    <x-slot name="title">{{ $user->name }} - Profile</x-slot>
 
-    <!-- Main Content -->
-    <main class="max-w-[1000px] mx-auto px-4 sm:px-6 py-12">
-        
-        <h1 class="text-center text-3xl tracking-wide text-[#2c2b2a] mb-12" style="font-family: 'Playfair Display', serif;">PROFILE</h1>
-
-        <div class="flex flex-col md:flex-row items-center justify-center md:space-x-20 mb-16">
-            <!-- Profile Image -->
-            <div class="flex-shrink-0 mb-8 md:mb-0">
-                <div class="w-48 h-48 rounded-full bg-gradient-to-tr from-yellow-400 via-red-500 to-purple-600 p-[3px]">
-                    <div class="w-full h-full bg-white rounded-full p-[3px]">
+    <div class="max-w-4xl w-full mx-auto px-6 pt-12 pb-24">
+        <!-- Profile Header (Hub Style) -->
+        <div class="relative bg-white rounded-[3rem] border border-gray-100 shadow-sm p-10 mb-12 overflow-hidden">
+            <!-- Background Decoration -->
+            <div class="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-indigo-50/50 to-purple-50/50 rounded-full blur-3xl -mr-32 -mt-32"></div>
+            
+            <div class="relative flex flex-col items-center text-center">
+                <!-- Avatar -->
+                <div class="w-32 h-32 md:w-40 md:h-40 rounded-full bg-gradient-to-tr from-indigo-500 via-purple-500 to-rose-500 p-1.5 mb-6 shadow-2xl">
+                    <div class="w-full h-full bg-white rounded-full p-1.5">
                         <img src="https://ui-avatars.com/api/?name={{ urlencode($user->name) }}&size=200&background=random" alt="{{ $user->name }}" class="w-full h-full rounded-full object-cover">
                     </div>
                 </div>
-            </div>
 
-            <!-- Profile Info -->
-            <div class="flex flex-col items-center md:items-start max-w-md">
-                
-                <div class="flex items-center space-x-4 mb-2">
-                    <h2 class="text-[22px] font-normal text-gray-900">{{ '@' . ($user->username ?? \Illuminate\Support\Str::slug($user->name)) }}</h2>
-                    <a href="{{ route('profile.edit') }}" class="text-gray-900 hover:text-gray-600 transition">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                    </a>
-                    <button class="text-gray-900 hover:text-gray-600 transition">
-                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
-                    </button>
-                </div>
-
-                <p class="font-bold text-gray-900 text-[14px] mb-1">
-                    {{ $user->name }} <span class="font-normal text-gray-700">| Visual Storyteller</span>
+                <!-- Identity -->
+                <h1 class="text-4xl font-black text-gray-900 tracking-tight mb-2">{{ $user->name }}</h1>
+                <p class="text-indigo-600 font-black uppercase text-[10px] tracking-[0.3em] mb-4">
+                    {{ '@' . ($user->username ?? \Illuminate\Support\Str::slug($user->name)) }}
                 </p>
+                
+                @if($user->bio)
+                    <p class="text-gray-500 font-medium italic text-lg max-w-xl mb-8 leading-relaxed">
+                        "{{ $user->bio }}"
+                    </p>
+                @endif
 
-                <!-- Rating and Price Display -->
-                <div class="flex items-center space-x-4 mb-3">
-                    <div class="flex items-center">
-                        @php $rating = round($user->reviews_avg_rating ?? 5); @endphp
-                        <div class="flex space-x-0.5">
-                            @for($i = 1; $i <= 5; $i++)
-                                <svg class="w-4 h-4 {{ $i <= $rating ? 'text-yellow-400' : 'text-gray-200' }}" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
-                            @endfor
-                        </div>
-                        <span class="text-xs font-bold text-gray-400 ml-1">({{ number_format($user->reviews_avg_rating ?? 5, 1) }})</span>
+                <!-- Stats Grid (Hub-like Cards) -->
+                <div class="grid grid-cols-3 gap-4 w-full max-w-md mb-10">
+                    <div class="bg-gray-50/50 rounded-3xl p-4 border border-gray-100">
+                        <span class="block text-xl font-black text-gray-900">{{ $user->posts->count() }}</span>
+                        <span class="text-[9px] font-black text-gray-400 uppercase tracking-widest">Posts</span>
                     </div>
-                    @if($user->role === 'photographer')
-                        <div class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full uppercase tracking-tighter">
-                            Starts at ₹{{ number_format($user->starting_price ?? 15000) }}
-                        </div>
-                    @endif
+                    <div class="bg-gray-50/50 rounded-3xl p-4 border border-gray-100">
+                        <span class="block text-xl font-black text-gray-900">15.6k</span>
+                        <span class="text-[9px] font-black text-gray-400 uppercase tracking-widest">Followers</span>
+                    </div>
+                    <div class="bg-gray-50/50 rounded-3xl p-4 border border-gray-100">
+                        <span class="block text-xl font-black text-gray-900">912</span>
+                        <span class="text-[9px] font-black text-gray-400 uppercase tracking-widest">Following</span>
+                    </div>
                 </div>
 
-
-                <div class="flex space-x-8 text-[14px] mb-4 text-gray-900">
-                    <div><span class="font-bold">1,248</span> posts</div>
-                    <div><span class="font-bold">15.6k</span> followers</div>
-                    <div><span class="font-bold">912</span> following</div>
-                </div>
-
-                <div class="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2 w-full mb-4">
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center justify-center gap-4">
                     @if(auth()->id() === $user->id)
-                        <a href="{{ route('profile.edit') }}" class="flex-1 text-center py-[5px] px-4 bg-transparent border border-gray-300 rounded text-[14px] font-semibold hover:bg-gray-50 transition">
+                        <a href="{{ route('profile.edit') }}" class="px-8 py-4 bg-white border-2 border-gray-100 rounded-2xl text-[12px] font-black text-gray-700 uppercase tracking-widest hover:bg-gray-50 transition shadow-sm">
                             Edit Profile
                         </a>
+                        <a href="{{ route('photographer.schedule') }}" class="px-8 py-4 bg-indigo-600 text-white rounded-2xl text-[12px] font-black uppercase tracking-widest hover:bg-indigo-700 transition shadow-lg shadow-indigo-100">
+                            Schedule
+                        </a>
+                        <form method="POST" action="{{ route('logout') }}" class="inline">
+                            @csrf
+                            <button type="submit" class="px-8 py-4 bg-rose-50 text-rose-600 rounded-2xl text-[12px] font-black uppercase tracking-widest hover:bg-rose-100 transition">
+                                Logout
+                            </button>
+                        </form>
                     @else
-                        <a href="{{ route('messages.show', $user->id) }}" class="flex-1 text-center py-[5px] px-4 bg-[#515bd4] text-white border border-[#515bd4] rounded text-[14px] font-semibold hover:bg-indigo-700 transition">
+                        <a href="{{ route('messages.show', $user->id) }}" class="px-10 py-4 bg-indigo-600 text-white rounded-2xl text-[12px] font-black uppercase tracking-widest hover:bg-indigo-700 transition shadow-lg shadow-indigo-100">
                             Message
                         </a>
+                        <button class="p-4 bg-gray-50 rounded-2xl hover:bg-gray-100 transition">
+                            <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z"/></svg>
+                        </button>
                     @endif
-                </div>
-
-
-                <div class="text-[14px] text-gray-900 leading-[1.4] max-w-[360px]">
-                    <p>Based in {{ $user->location ?? 'London' }} 🇬🇧 | {{ $user->bio ?? 'Capturing moments in natural light ✨ | Weddings, Portraits & Travel | Booking inquiries via email or website. 👇' }}</p>
-                    <p>Link: <a href="#" class="text-[#00376b] font-semibold hover:underline">{{ \Illuminate\Support\Str::slug($user->name) }}photo.com/links</a></p>
                 </div>
             </div>
         </div>
 
+        <!-- Tabs & Content -->
         <div x-data="{ activeTab: 'captures' }">
-            
-            <!-- Custom Instagram-style Tabs -->
-            <div class="flex justify-center items-center border-t border-gray-200 uppercase tracking-widest text-[12px] font-bold mt-4 mb-4">
+            <!-- Modern Tabs -->
+            <div class="flex items-center justify-center space-x-2 mb-10 bg-gray-100/50 p-2 rounded-3xl w-max mx-auto">
                 <button @click="activeTab = 'captures'" 
-                        :class="activeTab === 'captures' ? 'text-gray-900 border-gray-900' : 'text-gray-400 border-transparent hover:text-gray-600'"
-                        class="px-6 py-4 flex items-center space-x-2 border-t transition-colors focus:outline-none">
-                    <svg class="w-[14px] h-[14px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2l2 2h8a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2V6z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        :class="activeTab === 'captures' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-400 hover:text-gray-600'"
+                        class="px-8 py-3 rounded-2xl text-xs font-black uppercase tracking-widest transition-all duration-300 flex items-center space-x-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                     <span>Captures</span>
                 </button>
                 <button @click="activeTab = 'reels'" 
-                        :class="activeTab === 'reels' ? 'text-gray-900 border-gray-900' : 'text-gray-400 border-transparent hover:text-gray-600'"
-                        class="px-6 py-4 flex items-center space-x-2 border-t transition-colors focus:outline-none ml-4 md:ml-10">
-                    <svg class="w-[14px] h-[14px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"></path></svg>
+                        :class="activeTab === 'reels' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-400 hover:text-gray-600'"
+                        class="px-8 py-3 rounded-2xl text-xs font-black uppercase tracking-widest transition-all duration-300 flex items-center space-x-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
                     <span>Reels</span>
                 </button>
             </div>
 
-            <!-- Image Grid (Captures) -->
-            <div x-show="activeTab === 'captures'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-1 md:gap-7">
-            @forelse($user->posts as $post)
-                @php
-                    $weddingImages = [
-                        "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=800&auto=format&fit=crop",
-                        "https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=800&auto=format&fit=crop",
-                        "https://images.unsplash.com/photo-1520854221256-17451cc331bf?q=80&w=800&auto=format&fit=crop",
-                        "https://images.unsplash.com/photo-1519225421980-715cb0215aed?q=80&w=800&auto=format&fit=crop",
-                        "https://images.unsplash.com/photo-1532712938310-34cb3982ef74?q=80&w=800&auto=format&fit=crop",
-                        "https://images.unsplash.com/photo-1606800052052-a08af7148866?q=80&w=800&auto=format&fit=crop",
-                        "https://images.unsplash.com/photo-1583939003579-730e3918a45a?q=80&w=800&auto=format&fit=crop",
-                        "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?q=80&w=800&auto=format&fit=crop",
-                        "https://images.unsplash.com/photo-1469334031218-e382a71b716b?q=80&w=800&auto=format&fit=crop",
-                        "https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?q=80&w=800&auto=format&fit=crop"
-                    ];
-                    $fallbackImage = $weddingImages[$post->id % count($weddingImages)];
-                    
-                    $mediaItems = $post->getMedia('posts');
-                    $hasMultiple = $mediaItems->count() > 1 || ($mediaItems->isEmpty() && true); // Fallback always has 3-5 images now based on logic
-                    $imageUrl = $post->getFirstMediaUrl('posts') ?: $fallbackImage;
-                @endphp
-                <div class="relative aspect-square group cursor-pointer bg-gray-100 mb-1 md:mb-0">
-                    <img src="{{ $imageUrl }}" class="w-full h-full object-cover">
-                    <!-- Overlay -->
-                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition duration-200 flex items-center justify-center space-x-6 text-white font-bold">
-                        <div class="flex items-center space-x-2 drop-shadow-md">
-                            <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-                            <span class="text-lg">{{ $post->likes()->count() }}</span>
+            <!-- Feed Area -->
+            <div class="max-w-lg mx-auto flex flex-col space-y-12">
+                <!-- Captures Feed -->
+                <div x-show="activeTab === 'captures'" class="space-y-12">
+                    @forelse($user->posts as $post)
+                        @php
+                            $images = $post->getMedia('posts')->map(fn($m) => $m->getUrl());
+                            if($images->isEmpty()) {
+                                $images = collect(['https://loremflickr.com/1080/1080/photography?random=' . $post->id]);
+                            }
+                        @endphp
+                        
+                        <article x-data="{ 
+                                    liked: {{ $post->likes->contains('user_id', auth()->id()) ? 'true' : 'false' }}, 
+                                    likesCount: {{ $post->likes_count }},
+                                    toggleLike() {
+                                        fetch('{{ route('post.like', $post->id) }}', {
+                                            method: 'POST',
+                                            headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' }
+                                        }).then(res => res.json()).then(data => {
+                                            if (data.status === 'liked') { this.liked = true; this.likesCount++; } 
+                                            else { this.liked = false; this.likesCount--; }
+                                        })
+                                    }
+                                }" class="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm overflow-hidden hover:shadow-xl transition-all duration-500">
+                            
+                            <!-- Media -->
+                            <div class="aspect-square bg-gray-50 relative group">
+                                <div class="flex h-full w-full overflow-x-auto snap-x snap-mandatory hide-scrollbar">
+                                    @foreach($images as $image)
+                                        <div class="flex-shrink-0 w-full h-full snap-center">
+                                            <img src="{{ $image }}" class="w-full h-full object-cover">
+                                        </div>
+                                    @endforeach
+                                </div>
+                                @if(count($images) > 1)
+                                    <div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex space-x-1.5">
+                                        @foreach($images as $i => $img)
+                                            <div class="w-1.5 h-1.5 rounded-full {{ $i === 0 ? 'bg-indigo-600' : 'bg-white/60' }}"></div>
+                                        @endforeach
+                                    </div>
+                                @endif
+                            </div>
+
+                            <!-- Content -->
+                            <div class="p-8">
+                                <div class="flex items-center space-x-5 mb-6">
+                                    <button @click="toggleLike()" class="transition transform active:scale-125">
+                                        <svg x-show="!liked" class="w-8 h-8 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                                        <svg x-cloak x-show="liked" class="w-8 h-8 text-rose-500" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd" /></svg>
+                                    </button>
+                                    <button class="text-gray-900 hover:text-indigo-600 transition">
+                                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                                    </button>
+                                </div>
+                                
+                                <div class="font-black text-sm text-gray-900 mb-2 uppercase tracking-widest"><span x-text="likesCount"></span> Likes</div>
+                                
+                                @if($post->caption)
+                                    <p class="text-gray-600 text-base font-medium leading-relaxed mb-4">
+                                        <span class="font-black text-gray-900 mr-2 uppercase tracking-tighter text-xs">{{ $user->name }}</span>
+                                        {{ $post->caption }}
+                                    </p>
+                                @endif
+                                
+                                <div class="text-[10px] text-gray-400 font-black uppercase tracking-[0.2em]">{{ $post->created_at->diffForHumans() }}</div>
+                            </div>
+                        </article>
+                    @empty
+                        <div class="py-24 text-center">
+                            <div class="w-20 h-20 bg-gray-50 rounded-3xl flex items-center justify-center mx-auto mb-6">
+                                <svg class="w-10 h-10 text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            </div>
+                            <h3 class="text-xl font-black text-gray-900 tracking-tight">No captures yet</h3>
+                            <p class="text-gray-400 text-sm font-medium mt-1 italic">Start building your portfolio!</p>
                         </div>
-                        <div class="flex items-center space-x-2 drop-shadow-md">
-                            <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M21.99 4c0-1.1-.89-2-1.99-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4-.01-18zM18 14H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg>
-                            <span class="text-lg">{{ $post->comments()->count() }}</span>
-                        </div>
-                    </div>
-                    <!-- Multiple images icon typical of instagram -->
-                    @if($hasMultiple)
-                    <div class="absolute top-2 right-2">
-                        <svg class="w-4 h-4 text-white drop-shadow-md opacity-90" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14z"></path><path d="M18 3v14H4V3h14m2-2H2v18h18V1z" opacity="0.3"></path></svg>
-                    </div>
-                    @endif
-                </div>
-            @empty
-                <div class="col-span-5 py-20 text-center text-gray-500 font-semibold">
-                    No captures physically exist for this user yet.
-                </div>
-            @endforelse
-            </div>
-
-            <!-- Video Grid (Reels) -->
-            <div x-cloak x-show="activeTab === 'reels'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="grid grid-cols-3 sm:grid-cols-4 gap-1 md:gap-7">
-                
-                <!-- Dummy Reel 1 -->
-                <div class="relative aspect-[9/16] group cursor-pointer bg-gray-900 rounded-md overflow-hidden">
-                    <video autoplay loop muted playsinline class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity">
-                        <source src="https://cdn.pixabay.com/video/2020/05/25/40141-424785461_tiny.mp4" type="video/mp4">
-                    </video>
-                    <div class="absolute bottom-3 left-3 flex items-center text-white text-sm font-bold drop-shadow-md">
-                        <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> 12.4k
-                    </div>
+                    @endforelse
                 </div>
 
-                <!-- Dummy Reel 2 -->
-                <div class="relative aspect-[9/16] group cursor-pointer bg-gray-900 rounded-md overflow-hidden">
-                    <video autoplay loop muted playsinline class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity">
-                        <source src="https://cdn.pixabay.com/video/2021/08/25/86241-592880017_tiny.mp4" type="video/mp4">
-                    </video>
-                    <div class="absolute bottom-3 left-3 flex items-center text-white text-sm font-bold drop-shadow-md">
-                        <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> 8.2k
-                    </div>
+                <!-- Reels Feed (Same Style) -->
+                <div x-cloak x-show="activeTab === 'reels'" class="space-y-12">
+                    <!-- Dummy Reels with new style -->
+                    @foreach([1, 2] as $i)
+                        <article class="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm overflow-hidden hover:shadow-xl transition-all duration-500">
+                            <div class="aspect-[4/5] bg-black relative">
+                                <video autoplay loop muted playsinline class="w-full h-full object-cover">
+                                    <source src="https://cdn.pixabay.com/video/2020/05/25/40141-424785461_tiny.mp4" type="video/mp4">
+                                </video>
+                                <div class="absolute top-8 right-8">
+                                    <div class="w-10 h-10 rounded-full bg-black/20 backdrop-blur-md flex items-center justify-center text-white">
+                                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="p-8">
+                                <div class="flex items-center space-x-5 mb-6">
+                                    <button class="text-gray-900"><svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg></button>
+                                    <button class="text-gray-900"><svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg></button>
+                                </div>
+                                <div class="font-black text-sm text-gray-900 uppercase tracking-widest mb-2">12.4k Likes</div>
+                                <p class="text-gray-600 text-base font-medium italic">Behind the scenes at the grand wedding shoot! ✨</p>
+                            </div>
+                        </article>
+                    @endforeach
                 </div>
-                
-                <!-- Dummy Reel 3 -->
-                <div class="relative aspect-[9/16] group cursor-pointer bg-gray-900 rounded-md overflow-hidden">
-                    <video autoplay loop muted playsinline class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity">
-                        <source src="https://cdn.pixabay.com/video/2022/11/01/137357-767073797_tiny.mp4" type="video/mp4">
-                    </video>
-                    <div class="absolute bottom-3 left-3 flex items-center text-white text-sm font-bold drop-shadow-md">
-                        <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> 45.1k
-                    </div>
-                </div>
-
             </div>
         </div>
-
-    </main>
-</body>
-</html>
+    </div>
+</x-social-layout>

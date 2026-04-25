@@ -1,4 +1,5 @@
 <x-social-layout>
+    <x-slot name="title">Feed - PhotoJan</x-slot>
     <div class="max-w-lg w-full mt-4 bg-transparent mx-auto lg:max-w-xl">
         <!-- Stories Bar -->
         @if(isset($stories) && $stories->isNotEmpty())
@@ -45,10 +46,14 @@
                     ];
                     $fallbackImage = $weddingImages[$post->id % count($weddingImages)];
                     
-                    $mediaItems = $post->getMedia('posts');
-                    $images = $mediaItems->isNotEmpty() 
-                        ? $mediaItems->map(fn($m) => $m->getUrl())->toArray() 
-                        : collect($weddingImages)->shuffle()->take(rand(3, 5))->toArray();
+                    $images = $post->getMedia('posts')->map(fn($m) => $m->getUrl());
+                    if($images->isEmpty()) {
+                        $images = collect([
+                            'https://loremflickr.com/1080/1080/indian-wedding,bridal?random=' . ($post->id * 10 + 1),
+                            'https://loremflickr.com/1080/1080/indian-wedding,bridal?random=' . ($post->id * 10 + 2),
+                            'https://loremflickr.com/1080/1080/indian-wedding,bridal?random=' . ($post->id * 10 + 3),
+                        ]);
+                    }
                 @endphp
                 
                 <article x-data="{ 
@@ -58,7 +63,7 @@
                             showModal: false,
                             activeIndex: 0,
                             imagesCount: {{ count($images) }},
-                            scrollTo(index) {
+                            scrollTo(index, behavior = 'smooth') {
                                 if (index < 0 || index >= this.imagesCount) return;
                                 this.activeIndex = index;
                                 const sliders = [this.$refs.slider, this.$refs.modalSlider];
@@ -66,7 +71,7 @@
                                     if (container) {
                                         container.scrollTo({
                                             left: container.offsetWidth * index,
-                                            behavior: 'smooth'
+                                            behavior: behavior
                                         });
                                     }
                                 });
@@ -93,8 +98,20 @@
                                         this.likesCount--;
                                     }
                                 })
+                            },
+                            init() {
+                                this.$watch('showModal', value => {
+                                    if (value) {
+                                        document.body.style.overflow = 'hidden';
+                                        this.$nextTick(() => {
+                                            this.scrollTo(this.activeIndex, 'auto');
+                                        });
+                                    } else {
+                                        document.body.style.overflow = '';
+                                    }
+                                });
                             }
-                        }" class="bg-white border sm:rounded-2xl border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300">
+                        }" class="bg-white border rounded-[24px] sm:rounded-[32px] border-gray-100 overflow-hidden shadow-[0_10px_40px_rgba(0,0,0,0.04)] hover:shadow-[0_20px_60px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-500">
                     <!-- Post Header -->
                     <div class="flex items-center justify-between p-3 border-b border-gray-50">
                         <a href="{{ route('photographer.profile', $post->user->id) }}" class="flex items-center space-x-3 cursor-pointer group">
@@ -116,11 +133,11 @@
                         <!-- Navigation Arrows -->
                         <template x-if="imagesCount > 1">
                             <div class="absolute inset-0 flex items-center justify-between p-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
-                                <button x-show="activeIndex > 0" @click="scrollTo(activeIndex - 1)" class="bg-white/70 hover:bg-white text-gray-900 rounded-full p-1.5 shadow-md transition transform active:scale-95">
+                                <button x-show="activeIndex > 0" @click="scrollTo(activeIndex - 1, 'smooth')" class="bg-white/70 hover:bg-white text-gray-900 rounded-full p-1.5 shadow-md transition transform active:scale-95">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
                                 </button>
                                 <div x-show="activeIndex === 0"></div>
-                                <button x-show="activeIndex < imagesCount - 1" @click="scrollTo(activeIndex + 1)" class="bg-white/70 hover:bg-white text-gray-900 rounded-full p-1.5 shadow-md transition transform active:scale-95">
+                                <button x-show="activeIndex < imagesCount - 1" @click="scrollTo(activeIndex + 1, 'smooth')" class="bg-white/70 hover:bg-white text-gray-900 rounded-full p-1.5 shadow-md transition transform active:scale-95">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
                                 </button>
                             </div>
@@ -132,8 +149,8 @@
                             @scroll.debounce.50ms="updateActiveIndex()"
                             class="flex h-full w-full overflow-x-auto snap-x snap-mandatory hide-scrollbar">
                             @foreach($images as $image)
-                                <div class="flex-shrink-0 w-full h-full snap-center">
-                                    <img src="{{ $image }}" loading="lazy" class="w-full h-full object-cover">
+                                <div class="flex-shrink-0 w-full h-full snap-center overflow-hidden">
+                                    <img src="{{ $image }}" loading="lazy" @click="showModal = true; document.body.style.overflow = 'hidden';" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 cursor-pointer">
                                 </div>
                             @endforeach
                         </div>
@@ -212,7 +229,7 @@
                     <!-- Instagram-style Modal -->
                     <div x-cloak x-show="showModal" style="display: none;" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80" x-transition>
                         <!-- Click-away layer -->
-                        <div class="absolute inset-0" @click="showModal = false; document.body.style.overflow = ''"></div>
+                        <div class="absolute inset-0" @click="showModal = false"></div>
                         
                         <!-- Modal Content Box -->
                         <div class="relative bg-white lg:rounded-md overflow-hidden flex flex-col md:flex-row w-full max-w-5xl h-[600px] max-h-[90vh] shadow-2xl z-10" @click.stop>
@@ -221,11 +238,11 @@
                                 <!-- Navigation Arrows -->
                                 <template x-if="imagesCount > 1">
                                     <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 flex items-center justify-between p-4 z-10">
-                                        <button x-show="activeIndex > 0" @click="scrollTo(activeIndex - 1)" class="bg-white/10 hover:bg-white/20 text-white rounded-full p-2 transition transform active:scale-95">
+                                        <button x-show="activeIndex > 0" @click="scrollTo(activeIndex - 1, 'smooth')" class="bg-white/10 hover:bg-white/20 text-white rounded-full p-2 transition transform active:scale-95">
                                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
                                         </button>
                                         <div x-show="activeIndex === 0"></div>
-                                        <button x-show="activeIndex < imagesCount - 1" @click="scrollTo(activeIndex + 1)" class="bg-white/10 hover:bg-white/20 text-white rounded-full p-2 transition transform active:scale-95">
+                                        <button x-show="activeIndex < imagesCount - 1" @click="scrollTo(activeIndex + 1, 'smooth')" class="bg-white/10 hover:bg-white/20 text-white rounded-full p-2 transition transform active:scale-95">
                                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
                                         </button>
                                     </div>
@@ -314,7 +331,7 @@
                                 </div>
                                 
                                 <!-- Close Button -->
-                                <button @click="showModal = false; document.body.style.overflow = ''" class="absolute top-4 right-4 text-gray-400 hover:text-gray-800 transition focus:outline-none">
+                                <button @click="showModal = false" class="absolute top-4 right-4 text-gray-400 hover:text-gray-800 transition focus:outline-none">
                                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                                 </button>
                             </div>

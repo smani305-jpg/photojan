@@ -18,6 +18,7 @@ class ProfileController extends Controller
     {
         return view('profile.edit', [
             'user' => $request->user(),
+            'districts' => \App\Models\District::orderBy('name')->get(),
         ]);
     }
 

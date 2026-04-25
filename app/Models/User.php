@@ -12,7 +12,7 @@ use Illuminate\Notifications\Notifiable;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 
-#[Fillable(['name', 'email', 'password', 'username', 'role', 'bio', 'location', 'starting_price'])]
+#[Fillable(['name', 'email', 'password', 'username', 'role', 'bio', 'location', 'starting_price', 'business_name', 'business_type', 'website', 'phone_number', 'address', 'services', 'experience_years'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements HasMedia
 {
@@ -29,6 +29,7 @@ class User extends Authenticatable implements HasMedia
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'services' => 'array',
         ];
     }
 
@@ -65,6 +66,11 @@ class User extends Authenticatable implements HasMedia
     public function reviews()
     {
         return $this->hasMany(Review::class, 'photographer_id');
+    }
+
+    public function marketplaceItems()
+    {
+        return $this->hasMany(MarketplaceItem::class);
     }
 }
 

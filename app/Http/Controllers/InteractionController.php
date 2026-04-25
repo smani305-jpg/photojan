@@ -11,32 +11,31 @@ class InteractionController extends Controller
 {
     public function toggleLike(Post $post)
     {
-        $existingLike = Like::where('user_id', auth()->id())->where('post_id', $post->id)->first();
+        $like = $post->likes()->where('user_id', auth()->id())->first();
 
-        if ($existingLike) {
-            $existingLike->delete();
+        if ($like) {
+            $like->delete();
             return response()->json(['status' => 'unliked']);
-        } else {
-            Like::create([
-                'user_id' => auth()->id(),
-                'post_id' => $post->id
-            ]);
-            return response()->json(['status' => 'liked']);
         }
+
+        $post->likes()->create([
+            'user_id' => auth()->id()
+        ]);
+        
+        return response()->json(['status' => 'liked']);
     }
 
     public function storeComment(Request $request, Post $post)
     {
-        $request->validate([
+        $validated = $request->validate([
             'body' => 'required|string|max:1000'
         ]);
 
-        Comment::create([
+        $post->comments()->create([
             'user_id' => auth()->id(),
-            'post_id' => $post->id,
-            'body' => $request->body
+            'body' => $validated['body']
         ]);
 
-        return back();
+        return back()->with('success', 'Comment posted successfully');
     }
 }

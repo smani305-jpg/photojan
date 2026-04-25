@@ -30,9 +30,7 @@ class AuthenticatedSessionController extends Controller
 
         $user = $request->user();
         
-        $url = route('feed', absolute: false);
-
-        return redirect()->intended($url);
+        return redirect()->route('hub');
     }
 
     /**

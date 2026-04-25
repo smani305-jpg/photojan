@@ -14,42 +14,9 @@ class MessageController extends Controller
      */
     public function index()
     {
-        $userId = auth()->id();
-
-        // Fetch unique users the current user has chatted with
-        $conversations = User::whereIn('id', function($query) use ($userId) {
-                $query->select('sender_id')
-                    ->from('messages')
-                    ->where('receiver_id', $userId)
-                    ->union(
-                        DB::table('messages')
-                            ->select('receiver_id')
-                            ->where('sender_id', $userId)
-                    );
-            })
-            ->with(['receivedMessages' => function($q) use ($userId) {
-                $q->where('sender_id', $userId)->latest();
-            }, 'sentMessages' => function($q) use ($userId) {
-                $q->where('receiver_id', $userId)->latest();
-            }])
-            ->get()
-            ->map(function($user) use ($userId) {
-                // Get the latest message for this conversation
-                $latestSent = $user->sentMessages->first();
-                $latestReceived = $user->receivedMessages->first();
-                
-                $user->latest_message = collect([$latestSent, $latestReceived])
-                    ->filter()
-                    ->sortByDesc('created_at')
-                    ->first();
-                    
-                return $user;
-            })
-            ->sortByDesc(function($user) {
-                return $user->latest_message ? $user->latest_message->created_at : 0;
-            });
-
-        return view('messages.index', compact('conversations'));
+        return view('messages.index', [
+            'conversations' => $this->getConversations()
+        ]);
     }
 
     /**
@@ -135,24 +102,29 @@ class MessageController extends Controller
     protected function getConversations()
     {
         $userId = auth()->id();
-        return User::whereIn('id', function($query) use ($userId) {
-                $query->select('sender_id')
-                    ->from('messages')
+        
+        // Get unique IDs of people the user has exchanged messages with
+        $userIds = DB::table('messages')
+            ->where('sender_id', $userId)
+            ->select('receiver_id as user_id')
+            ->union(
+                DB::table('messages')
                     ->where('receiver_id', $userId)
-                    ->union(
-                        DB::table('messages')
-                            ->select('receiver_id')
-                            ->where('sender_id', $userId)
-                    );
-            })
+                    ->select('sender_id as user_id')
+            )
+            ->pluck('user_id');
+
+        return User::whereIn('id', $userIds)
             ->get()
             ->map(function($user) use ($userId) {
-                $latestSent = Message::where('sender_id', $userId)->where('receiver_id', $user->id)->latest()->first();
-                $latestReceived = Message::where('sender_id', $user->id)->where('receiver_id', $userId)->latest()->first();
-                
-                $user->latest_message = collect([$latestSent, $latestReceived])
-                    ->filter()
-                    ->sortByDesc('created_at')
+                // Fetch the absolute latest message between these two users
+                $user->latest_message = Message::where(function($q) use ($userId, $user) {
+                        $q->where('sender_id', $userId)->where('receiver_id', $user->id);
+                    })
+                    ->orWhere(function($q) use ($userId, $user) {
+                        $q->where('sender_id', $user->id)->where('receiver_id', $userId);
+                    })
+                    ->latest()
                     ->first();
                     
                 $user->unread_count = Message::where('sender_id', $user->id)
@@ -164,6 +136,7 @@ class MessageController extends Controller
             })
             ->sortByDesc(function($user) {
                 return $user->latest_message ? $user->latest_message->created_at : 0;
-            });
+            })
+            ->values(); // Reset keys for clean iteration
     }
 }

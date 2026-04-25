@@ -13,11 +13,26 @@ class PhotographerDashboardController extends Controller
     public function index()
     {
         $user = auth()->user();
+        $user->load(['posts' => function($query) {
+            $query->with(['media', 'comments.user'])->withCount(['likes', 'comments'])->latest();
+        }]);
         return view('photographer.dashboard', compact('user'));
+    }
+    
+    public function create()
+    {
+        return view('photographer.create-selection');
     }
 
     public function show(\App\Models\User $user)
     {
+        if ($user->role === 'customer') {
+            return (new \App\Http\Controllers\Customer\CustomerProfileController())->show($user);
+        }
+
+        $user->load(['posts' => function($query) {
+            $query->with(['media', 'comments.user'])->withCount(['likes', 'comments'])->latest();
+        }]);
         return view('photographer.dashboard', compact('user'));
     }
 

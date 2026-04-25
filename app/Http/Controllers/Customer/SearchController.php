@@ -17,6 +17,20 @@ class SearchController extends Controller
                 $q->latest()->limit(1);
             }]);
 
+        // Availability Filtering
+        $date = $request->query('date');
+        $filterAvailable = $request->query('availability') === 'available';
+
+        if ($filterAvailable || $date) {
+            $searchDate = $date ? \Carbon\Carbon::parse($date) : now();
+            
+            // Exclude photographers who have a confirmed or pending booking on this date
+            $query->whereDoesntHave('bookings', function($q) use ($searchDate) {
+                $q->whereDate('event_date', $searchDate)
+                  ->whereIn('status', ['confirmed', 'pending']);
+            });
+        }
+
         // Filter by location (District)
         if ($request->filled('location')) {
             $query->where('location', 'like', '%' . $request->location . '%');
@@ -27,14 +41,6 @@ class SearchController extends Controller
             $query->whereHas('posts', function($q) use ($request) {
                 $q->where('category', $request->category);
             });
-        }
-
-        // Filter by Price Range
-        if ($request->filled('min_price')) {
-            $query->where('starting_price', '>=', $request->min_price);
-        }
-        if ($request->filled('max_price')) {
-            $query->where('starting_price', '<=', $request->max_price);
         }
 
         // Filter by Search text (Name, Username, Bio)
@@ -49,7 +55,7 @@ class SearchController extends Controller
 
         $photographers = $query->withAvg('reviews', 'rating')->get();
         $districts = District::orderBy('name')->get();
-        $categories = ['Wedding', 'Wildlife/Nature', 'Fashion/Portrait', 'Maternity/Baby', 'Product/Commercial', 'Travel/Event'];
+        $categories = ['Wedding', 'Wildlife/Nature', 'Fashion/Portrait', 'Maternity/Baby', 'Product/Commercial'];
             
         return view('customer.explore', compact('photographers', 'districts', 'categories'));
     }
